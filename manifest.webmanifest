@@ -1,0 +1,25 @@
+{
+  "name": "2027 나만의 다이어리 · My Secret Binder",
+  "short_name": "2027 다이어리",
+  "description": "2027년 6공 핑크 바인더 다이어리 — 버킷리스트, 1~12월 캘린더, 시험기간 스터디 플래너, 일기",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fbf4f7",
+  "theme_color": "#f5cde0",
+  "icons": [
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
