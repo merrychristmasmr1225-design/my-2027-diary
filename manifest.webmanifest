@@ -1,13 +1,19 @@
 {
+  "id": "./",
   "name": "2027 나만의 다이어리 · My Secret Binder",
   "short_name": "2027 다이어리",
-  "description": "2027년 6공 핑크 바인더 다이어리 — 버킷리스트, 1~12월 캘린더, 시험기간 스터디 플래너, 일기",
+  "description": "2027년 6공 핑크 바인더 다이어리 — 버킷리스트, 1~12월 캘린더, 시험기간 스터디 플래너, 일기 (오프라인 지원 PWA)",
+  "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#fbf4f7",
   "theme_color": "#f5cde0",
+  "categories": [
+    "lifestyle",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "./icon-180.png",
@@ -16,10 +22,63 @@
       "purpose": "any"
     },
     {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "1. 2027 버킷리스트",
+      "short_name": "버킷리스트",
+      "description": "만다라트 & 계획 폴더 바로 열기",
+      "url": "./?tab=bucket",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "2. 2027 캘린더",
+      "short_name": "캘린더",
+      "description": "2027년 1~12월 캘린더 바로 열기",
+      "url": "./?tab=calendar",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "3. 2027 일기",
+      "short_name": "일기",
+      "description": "일기 트래커 페이지 바로 열기",
+      "url": "./?tab=diary",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
