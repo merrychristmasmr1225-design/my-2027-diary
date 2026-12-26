@@ -1,5 +1,5 @@
 /* 2027 나만의 다이어리 · Offline-First Service Worker */
-const CACHE_NAME = 'diary-2027-pwa-v1';
+const CACHE_NAME = 'diary-2027-pwa-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',

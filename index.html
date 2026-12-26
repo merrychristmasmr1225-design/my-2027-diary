@@ -429,6 +429,49 @@
       display: none !important;
     }
 
+    .util-pill-sync.is-synced {
+      background: linear-gradient(180deg, #f3fcf7 0%, #e4f7ec 100%);
+      border-color: #a9dcc0;
+      color: #256f4d;
+    }
+
+    .util-pill-sync.is-syncing {
+      background: linear-gradient(180deg, #f2f9fd 0%, #e2f2fa 100%);
+      border-color: #a2cfe3;
+      color: #2c6780;
+    }
+
+    .util-pill-sync.is-pending {
+      background: linear-gradient(180deg, #fffaf0 0%, #fef0d6 100%);
+      border-color: #ebd09d;
+      color: #8f5f16;
+    }
+
+    .util-pill-sync.is-error {
+      background: linear-gradient(180deg, #fff4f6 0%, #fde4e9 100%);
+      border-color: #e8adb9;
+      color: #b43753;
+    }
+
+    .sync-tab-btn {
+      flex: 1;
+      border: 1.5px solid #ead1dd;
+      background: #fffafc;
+      color: var(--ink-soft);
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .sync-tab-btn.active {
+      background: #e06d97;
+      border-color: #c85580;
+      color: #ffffff;
+    }
+
     /* ==================== PINK STITCHED LEATHER BINDER ==================== */
     .binder-outer {
       width: 100%;
@@ -2035,7 +2078,8 @@
     .top-ribbons.single-page-width {
       max-width: 650px;
       padding: 0 6px;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
+      row-gap: 4px;
     }
 
     .top-ribbons.single-page-width .ribbon-tab {
@@ -2558,14 +2602,15 @@
       .top-utility-bar {
         width: 100%;
         justify-content: flex-end;
+        flex-wrap: wrap;
         padding-bottom: 4px;
         gap: 5px;
       }
       .util-pill,
       .top-ribbons.single-page-width .util-pill {
-        height: 30px;
-        padding: 0 10px;
-        font-size: 11.5px;
+        height: 29px;
+        padding: 0 9px;
+        font-size: 11px;
       }
       .binder-outer,
       .binder-outer.single-page-mode {
@@ -2778,6 +2823,7 @@
       </nav>
 
       <div class="top-utility-bar">
+        <button type="button" id="btn-cloud-sync" class="util-pill util-pill-sync" title="아이폰 · 맥북 · 아이패드 클라우드 자동 동기화 설정">☁️ 기기 연동</button>
         <button type="button" id="btn-install-pwa" class="util-pill util-pill-install" title="앱처럼 설치해서 오프라인에서도 바로 열기">📲 앱 설치</button>
         <button type="button" id="btn-sound" class="util-pill" title="페이지 넘김 효과음 켜기/끄기">🔊 효과음</button>
         <button type="button" id="btn-settings" class="util-pill" title="비밀번호 변경 및 백업 설정">⚙️ 설정</button>
@@ -3031,6 +3077,16 @@
         </div>
       </div>
 
+      <!-- Cloud Auto-Sync (iPhone <-> MacBook <-> iPad) -->
+      <div class="bg-[#f3faf6] border border-[#cde8d9] rounded-2xl p-3.5 mb-3.5">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <h3 class="text-xs font-bold text-[#225d42]">☁️ 아이폰 · 맥북 실시간 자동 연동</h3>
+          <span id="settings-sync-badge" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#b9dec9] text-[#2b7a57]">미연결</span>
+        </div>
+        <p class="text-[11.5px] text-[#456d5a] mb-2.5 leading-relaxed">내 GitHub 비공개 클라우드(Secret Gist)에 최신 기록을 자동 저장해 아이폰·맥북·아이패드를 실시간으로 연동합니다.</p>
+        <button type="button" id="btn-open-cloud-sync-from-settings" class="w-full py-2 rounded-xl bg-[#2f8f63] hover:bg-[#247650] text-white text-xs font-bold transition">☁️ 기기 자동 연동 설정 / 관리</button>
+      </div>
+
       <!-- PWA App Install & Offline Status -->
       <div class="bg-[#fdf6fa] border border-[#edd2e0] rounded-2xl p-3.5 mb-3.5">
         <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -3066,6 +3122,88 @@
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#f0e2e9]">
         <button type="button" id="pwa-modal-native-btn" class="hidden px-3.5 py-1.5 rounded-xl bg-[#e06d97] hover:bg-[#c85580] text-white text-xs font-bold">📲 지금 바로 설치</button>
         <button type="button" id="pwa-modal-done" class="px-4 py-1.5 rounded-xl bg-[#f7eaf0] hover:bg-[#efd8e3] text-[#4c3440] text-xs font-bold">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CLOUD AUTO-SYNC MODAL (GITHUB SECRET GIST) ==================== -->
+  <div class="modal-backdrop" id="cloud-sync-modal" role="dialog" aria-modal="true" aria-labelledby="cloud-sync-title">
+    <div class="modal-card" style="max-width: 450px;">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <span class="section-kicker">PRIVATE CLOUD AUTO-SYNC</span>
+          <h2 id="cloud-sync-title" class="text-base font-bold text-[#3c2a33] mt-0.5">☁️ 아이폰 · 맥북 자동 연동</h2>
+        </div>
+        <button type="button" id="cloud-sync-close" class="w-8 h-8 rounded-full bg-[#faf1f5] text-[#7c5d6b] hover:bg-[#f6dfea] font-bold">✕</button>
+      </div>
+
+      <!-- Setup View (Not Connected Yet) -->
+      <div id="sync-view-setup">
+        <div class="flex gap-2 mb-3">
+          <button type="button" class="sync-tab-btn active" data-sync-tab="token">1️⃣ 첫 기기 연결 (키 발급)</button>
+          <button type="button" class="sync-tab-btn" data-sync-tab="pair">2️⃣ 다른 기기 연결 (코드)</button>
+        </div>
+
+        <!-- Tab 1: First Device Token Setup -->
+        <div id="sync-panel-token" class="space-y-2.5">
+          <div class="rounded-2xl border border-[#efdae4] bg-[#fdf8fa] p-3 text-xs text-[#543c48] leading-relaxed">
+            <div class="font-bold text-[#c44f7c] mb-1">Step 1. 무료 GitHub 비공개 동기화 키 발급 (최초 1회)</div>
+            <p class="text-[11.5px] text-[#6d5361] mb-2">아래 버튼을 누르면 <strong>gist(비공개 메모)</strong> 권한이 자동 체크된 GitHub 페이지가 열립니다. 페이지 맨 아래 <strong>Generate token</strong>을 누르고 나온 <code class="bg-white px-1 rounded border border-[#ebd7e1]">ghp_...</code> 키를 복사해 주세요.</p>
+            <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=2027-Diary-Sync" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center w-full py-2 px-3 rounded-xl bg-white border border-[#e3b8cd] hover:border-[#e06d97] text-[#b43f6f] font-bold text-xs transition">🔑 GitHub 동기화 키 발급하러 가기 ↗</a>
+          </div>
+
+          <div class="rounded-2xl border border-[#efdae4] bg-[#fdf8fa] p-3">
+            <label for="sync-token-input" class="block text-xs font-bold text-[#4a323e] mb-1.5">Step 2. 복사한 동기화 키 붙여넣기</label>
+            <input type="password" id="sync-token-input" autocomplete="off" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full rounded-xl border border-[#e6ceda] bg-white px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#e06d97] mb-2" />
+            <button type="button" id="btn-sync-connect-token" class="w-full py-2.5 rounded-xl bg-[#2f8f63] hover:bg-[#247650] text-white text-xs font-bold transition">☁️ 비공개 클라우드 연결 &amp; 자동 연동 시작</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: Second Device Pairing Code -->
+        <div id="sync-panel-pair" class="hidden space-y-2.5">
+          <div class="rounded-2xl border border-[#efdae4] bg-[#fdf8fa] p-3 text-xs text-[#543c48] leading-relaxed">
+            <div class="font-bold text-[#c44f7c] mb-1">이미 연결한 맥북/아이폰이 있다면 5초 만에 연결!</div>
+            <p class="text-[11.5px] text-[#6d5361] mb-2">먼저 연결한 기기의 <strong>☁️ 연동됨</strong> 창에서 <strong>「연결 코드 복사」</strong>를 눌러 AirDrop이나 카톡 <em>나에게 보내기</em>로 옮긴 뒤 아래에 붙여넣어 주세요.</p>
+            <textarea id="sync-pair-input" rows="3" placeholder="DIARY2027-..." class="w-full rounded-xl border border-[#e6ceda] bg-white px-3 py-2 text-[11.5px] font-mono focus:outline-none focus:border-[#e06d97] mb-2 resize-none"></textarea>
+            <button type="button" id="btn-sync-connect-pair" class="w-full py-2.5 rounded-xl bg-[#e06d97] hover:bg-[#c85580] text-white text-xs font-bold transition">🔗 연결 코드로 바로 연동하기</button>
+          </div>
+        </div>
+
+        <p id="sync-setup-msg" class="text-[11.5px] text-[#8a6a79] mt-2.5 min-h-[18px] leading-relaxed">🔒 기록은 내 GitHub 계정의 <strong>비공개(Secret) Gist</strong>에만 저장되며, 일반 링크를 남에게 공유해도 절대 보이지 않아요.</p>
+      </div>
+
+      <!-- Connected View -->
+      <div id="sync-view-connected" class="hidden space-y-3">
+        <div class="rounded-2xl border border-[#cde8d9] bg-[#f3faf6] p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-bold text-[#225d42]" id="sync-connected-account">☁️ GitHub 비공개 클라우드 연동 중</span>
+            <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#b9dec9] text-[#2b7a57]" id="sync-modal-state-pill">자동 동기화 ON</span>
+          </div>
+          <p class="text-[11.5px] text-[#456d5a] leading-relaxed" id="sync-last-info">편집하면 1.5초 뒤 자동 저장되고, 다른 기기에서 열면 최신 기록을 자동으로 불러와요.</p>
+          <button type="button" id="btn-sync-now" class="mt-2.5 w-full py-2 rounded-xl bg-[#2f8f63] hover:bg-[#247650] text-white text-xs font-bold transition">🔄 지금 최신 기록 동기화</button>
+        </div>
+
+        <!-- Add Second Device (iPhone / MacBook / iPad) -->
+        <div class="rounded-2xl border border-[#efdae4] bg-[#fdf8fa] p-3.5">
+          <h3 class="text-xs font-bold text-[#4a323e] mb-1">📱 아이폰 · 맥북 · 아이패드 추가 연결</h3>
+          <p class="text-[11.5px] text-[#7a5f6d] mb-2.5 leading-relaxed">아래 <strong>자동연결 링크</strong>를 AirDrop이나 카톡 <em>나에게 보내기</em>로 내 다른 기기에 보내 열면 즉시 동기화가 시작돼요.</p>
+          <div class="flex gap-2 mb-2">
+            <button type="button" id="btn-copy-pair-link" class="flex-1 py-2 rounded-xl bg-[#e06d97] hover:bg-[#c85580] text-white text-xs font-bold transition">🔗 자동연결 링크 복사</button>
+            <button type="button" id="btn-copy-pair-code" class="flex-1 py-2 rounded-xl border border-[#e5c1d3] bg-white hover:bg-[#fff3f8] text-xs font-bold text-[#4e3441]">📋 연결 코드 복사</button>
+          </div>
+          <p class="text-[10.5px] text-[#a36880]">⚠️ 내 동기화 키가 포함되어 있으니 <strong>본인 기기</strong>로만 보내고, 친구에게는 일반 주소를 공유해 주세요.</p>
+        </div>
+
+        <!-- Manual Direction Override -->
+        <div class="flex gap-2">
+          <button type="button" id="btn-sync-force-push" class="flex-1 py-1.5 rounded-xl border border-[#e7d3de] bg-white hover:bg-[#fff6fa] text-[11px] font-bold text-[#6e5260]">⬆️ 내 기기 → 클라우드</button>
+          <button type="button" id="btn-sync-force-pull" class="flex-1 py-1.5 rounded-xl border border-[#e7d3de] bg-white hover:bg-[#fff6fa] text-[11px] font-bold text-[#6e5260]">⬇️ 클라우드 → 내 기기</button>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-[#f0e2e9]">
+          <button type="button" id="btn-sync-disconnect" class="text-xs font-semibold text-[#c44f7c] hover:underline">🔌 이 기기 연동 해제</button>
+          <button type="button" id="cloud-sync-done" class="px-4 py-1.5 rounded-xl bg-[#f7eaf0] hover:bg-[#efd8e3] text-[#4c3440] text-xs font-bold">닫기</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3321,7 +3459,49 @@
               sketch: ''
             }
           ],
-          diaryTrash: []
+          diaryTrash: [],
+          _updatedAt: 0,
+          _updatedBy: ''
+        };
+      }
+
+      function getSyncDeviceLabel() {
+        const ua = navigator.userAgent || '';
+        const isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+        if (/iPhone/i.test(ua)) return 'iPhone';
+        if (/iPad/i.test(ua) || isIPadOS) return 'iPad';
+        if (/Macintosh|Mac OS/i.test(ua)) return 'Mac';
+        if (/Android/i.test(ua)) return 'Android';
+        if (/Windows/i.test(ua)) return 'Windows';
+        return 'Browser';
+      }
+
+      function mergeDiaryState(parsed, fallbackUpdatedAt = 0) {
+        const def = createDefaultState();
+        if (!parsed || typeof parsed !== 'object') return def;
+        const mergedMandalart = parsed.mandalart && parsed.mandalart.blocks
+          ? { ...def.mandalart, ...parsed.mandalart, blocks: { ...def.mandalart.blocks, ...parsed.mandalart.blocks } }
+          : def.mandalart;
+        const mergedFolders = Array.isArray(parsed.planFolders) && parsed.planFolders.length
+          ? parsed.planFolders
+          : def.planFolders;
+        const mergedSubjects = Array.isArray(parsed.studySubjects) && parsed.studySubjects.length
+          ? parsed.studySubjects
+          : def.studySubjects;
+        const mergedPlanners = parsed.studyPlanners && typeof parsed.studyPlanners === 'object'
+          ? parsed.studyPlanners
+          : def.studyPlanners;
+        const mergedDiaryTrash = Array.isArray(parsed.diaryTrash) ? parsed.diaryTrash : [];
+        return {
+          ...def,
+          ...parsed,
+          mandalart: mergedMandalart,
+          planFolders: mergedFolders,
+          studySubjects: mergedSubjects,
+          studyPlanners: mergedPlanners,
+          diaryTrash: mergedDiaryTrash,
+          _updatedAt: Number(parsed._updatedAt || fallbackUpdatedAt || 0),
+          _updatedBy: String(parsed._updatedBy || '')
         };
       }
 
@@ -3330,37 +3510,24 @@
         if (!raw) return createDefaultState();
         try {
           const parsed = JSON.parse(raw);
-          const def = createDefaultState();
-          const mergedMandalart = parsed.mandalart && parsed.mandalart.blocks
-            ? { ...def.mandalart, ...parsed.mandalart, blocks: { ...def.mandalart.blocks, ...parsed.mandalart.blocks } }
-            : def.mandalart;
-          const mergedFolders = Array.isArray(parsed.planFolders) && parsed.planFolders.length
-            ? parsed.planFolders
-            : def.planFolders;
-          const mergedSubjects = Array.isArray(parsed.studySubjects) && parsed.studySubjects.length
-            ? parsed.studySubjects
-            : def.studySubjects;
-          const mergedPlanners = parsed.studyPlanners && typeof parsed.studyPlanners === 'object'
-            ? parsed.studyPlanners
-            : def.studyPlanners;
-          const mergedDiaryTrash = Array.isArray(parsed.diaryTrash) ? parsed.diaryTrash : [];
-          return {
-            ...def,
-            ...parsed,
-            mandalart: mergedMandalart,
-            planFolders: mergedFolders,
-            studySubjects: mergedSubjects,
-            studyPlanners: mergedPlanners,
-            diaryTrash: mergedDiaryTrash
-          };
+          // Existing local records without _updatedAt get timestamp 1 so real cloud edits win, while brand-new empty devices stay 0
+          return mergeDiaryState(parsed, 1);
         } catch {
           return createDefaultState();
         }
       }
 
       let state = loadState();
-      function saveState() {
+      let onLocalStateSavedHook = null;
+      function saveState(opts = {}) {
+        if (!opts.fromCloud) {
+          state._updatedAt = Date.now();
+          state._updatedBy = getSyncDeviceLabel();
+        }
         SafeStorage.set(STORAGE_KEY, JSON.stringify(state));
+        if (!opts.fromCloud && typeof onLocalStateSavedHook === 'function') {
+          onLocalStateSavedHook();
+        }
       }
 
       /* ==================== PROCEDURAL PAPER TURN & CHIME AUDIO ==================== */
@@ -3627,6 +3794,7 @@
               lockScreen.classList.add('unlocking');
               diaryApp.classList.add('visible');
               setTimeout(() => lockScreen.classList.add('hidden-lock'), 560);
+              if (typeof onDiaryUnlockedHook === 'function') onDiaryUnlockedHook();
             }, 180);
           } else {
             pinFeedback.textContent = '비밀번호가 일치하지 않아요! 다시 입력해 주세요';
@@ -6296,6 +6464,635 @@
         else window.addEventListener('load', doRegister);
       }
 
+      /* ==================== CLOUD AUTO-SYNC (GITHUB SECRET GIST) ==================== */
+      const SYNC_STORAGE_KEY = 'my_2027_pink_binder_sync_v1';
+      const SYNC_GIST_FILENAME = 'my-2027-diary-sync.json';
+      const SYNC_GIST_DESC = '2027 나만의 다이어리 클라우드 동기화 (비공개)';
+
+      let onDiaryUnlockedHook = null;
+      let syncConfig = loadSyncConfig();
+      let syncUiState = syncConfig ? 'synced' : 'idle'; // idle | syncing | synced | pending | error
+      let syncErrorMsg = '';
+      let cloudPendingPush = false;
+      let cloudPushTimer = null;
+      let syncInFlight = false;
+      let syncQueuedAgain = false;
+      let lastAutoCheckAt = 0;
+
+      const cloudSyncModal = document.getElementById('cloud-sync-modal');
+      const topCloudSyncBtn = document.getElementById('btn-cloud-sync');
+      const settingsSyncBadge = document.getElementById('settings-sync-badge');
+      const syncViewSetup = document.getElementById('sync-view-setup');
+      const syncViewConnected = document.getElementById('sync-view-connected');
+      const syncSetupMsg = document.getElementById('sync-setup-msg');
+      const syncTokenInput = document.getElementById('sync-token-input');
+      const syncPairInput = document.getElementById('sync-pair-input');
+      const syncConnectedAccount = document.getElementById('sync-connected-account');
+      const syncModalStatePill = document.getElementById('sync-modal-state-pill');
+      const syncLastInfo = document.getElementById('sync-last-info');
+
+      function loadSyncConfig() {
+        const raw = SafeStorage.get(SYNC_STORAGE_KEY);
+        if (!raw) return null;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.token && parsed.gistId) return parsed;
+        } catch {}
+        return null;
+      }
+
+      function persistSyncConfig(cfg) {
+        syncConfig = cfg;
+        if (!cfg) {
+          try { window.localStorage.removeItem(SYNC_STORAGE_KEY); } catch {}
+          SafeStorage.set(SYNC_STORAGE_KEY, '');
+        } else {
+          SafeStorage.set(SYNC_STORAGE_KEY, JSON.stringify(cfg));
+        }
+      }
+
+      function encodeSyncPairCode(cfg) {
+        const payload = JSON.stringify({ t: cfg.token, g: cfg.gistId, o: cfg.owner || '' });
+        const b64 = btoa(unescape(encodeURIComponent(payload)))
+          .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        return 'DIARY2027-' + b64;
+      }
+
+      function decodeSyncPairCode(input) {
+        let raw = String(input || '').trim();
+        const hashMatch = raw.match(/#pair=([A-Za-z0-9_-]+)/);
+        if (hashMatch) raw = hashMatch[1];
+        if (!raw.startsWith('DIARY2027-')) return null;
+        try {
+          let b64 = raw.slice('DIARY2027-'.length).replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const jsonStr = decodeURIComponent(escape(atob(b64)));
+          const obj = JSON.parse(jsonStr);
+          if (obj && typeof obj.t === 'string' && typeof obj.g === 'string' && obj.t.length > 10 && obj.g.length > 8) {
+            return { token: obj.t.trim(), gistId: obj.g.trim(), owner: String(obj.o || '') };
+          }
+        } catch {}
+        return null;
+      }
+
+      function formatSyncTime(ts) {
+        if (!ts) return '아직 기록 없음';
+        try {
+          const d = new Date(ts);
+          const hh = d.getHours();
+          const ampm = hh < 12 ? '오전' : '오후';
+          const h12 = hh % 12 || 12;
+          const mm = String(d.getMinutes()).padStart(2, '0');
+          const ss = String(d.getSeconds()).padStart(2, '0');
+          return `${ampm} ${h12}:${mm}:${ss}`;
+        } catch {
+          return '방금 전';
+        }
+      }
+
+      function updateCloudSyncUI() {
+        const connected = Boolean(syncConfig && syncConfig.token && syncConfig.gistId);
+        if (topCloudSyncBtn) {
+          topCloudSyncBtn.classList.remove('is-synced', 'is-syncing', 'is-pending', 'is-error');
+          if (!connected) {
+            topCloudSyncBtn.textContent = '☁️ 기기 연동';
+            topCloudSyncBtn.title = '아이폰 · 맥북 · 아이패드 실시간 클라우드 자동 연동 설정';
+          } else if (syncUiState === 'syncing') {
+            topCloudSyncBtn.textContent = '☁️ 동기화 중';
+            topCloudSyncBtn.classList.add('is-syncing');
+            topCloudSyncBtn.title = '클라우드와 최신 기록을 동기화하는 중...';
+          } else if (syncUiState === 'pending') {
+            topCloudSyncBtn.textContent = '☁️ 대기 중';
+            topCloudSyncBtn.classList.add('is-pending');
+            topCloudSyncBtn.title = '변경사항이 저장 대기 중입니다 (인터넷 연결 시 자동 업로드)';
+          } else if (syncUiState === 'error') {
+            topCloudSyncBtn.textContent = '☁️ 재연결';
+            topCloudSyncBtn.classList.add('is-error');
+            topCloudSyncBtn.title = syncErrorMsg || '동기화 오류 · 클릭해서 확인';
+          } else {
+            topCloudSyncBtn.textContent = '☁️ 연동됨';
+            topCloudSyncBtn.classList.add('is-synced');
+            const who = syncConfig.lastSyncDevice ? ` (${syncConfig.lastSyncDevice})` : '';
+            topCloudSyncBtn.title = `자동 연동 중 · 마지막 동기화 ${formatSyncTime(syncConfig.lastSyncAt)}${who}`;
+          }
+        }
+
+        if (settingsSyncBadge) {
+          if (!connected) {
+            settingsSyncBadge.textContent = '미연결';
+            settingsSyncBadge.style.color = '#7a5f6d';
+            settingsSyncBadge.style.borderColor = '#e2cad6';
+          } else if (syncUiState === 'error') {
+            settingsSyncBadge.textContent = '⚠️ 확인 필요';
+            settingsSyncBadge.style.color = '#b43753';
+            settingsSyncBadge.style.borderColor = '#e8adb9';
+          } else {
+            settingsSyncBadge.textContent = '✅ 자동 연동 중';
+            settingsSyncBadge.style.color = '#256f4d';
+            settingsSyncBadge.style.borderColor = '#a9dcc0';
+          }
+        }
+
+        if (syncViewSetup && syncViewConnected) {
+          syncViewSetup.classList.toggle('hidden', connected);
+          syncViewConnected.classList.toggle('hidden', !connected);
+        }
+
+        if (connected && syncConnectedAccount && syncLastInfo && syncModalStatePill) {
+          const ownerText = syncConfig.owner ? `@${syncConfig.owner} · ` : '';
+          syncConnectedAccount.textContent = `☁️ ${ownerText}비공개 클라우드 연동 중`;
+          if (syncUiState === 'syncing') {
+            syncModalStatePill.textContent = '동기화 중...';
+          } else if (syncUiState === 'error') {
+            syncModalStatePill.textContent = '연결 확인 필요';
+          } else if (syncUiState === 'pending') {
+            syncModalStatePill.textContent = '오프라인 대기';
+          } else {
+            syncModalStatePill.textContent = '자동 동기화 ON';
+          }
+          const who = syncConfig.lastSyncDevice ? ` · 최근 편집: ${syncConfig.lastSyncDevice}` : '';
+          syncLastInfo.textContent = syncUiState === 'error' && syncErrorMsg
+            ? `⚠️ ${syncErrorMsg}`
+            : `마지막 동기화: ${formatSyncTime(syncConfig.lastSyncAt)}${who} · 편집 후 1.5초 뒤 자동 저장되고 다른 기기에서 열면 최신 내용이 반영돼요.`;
+        }
+      }
+
+      async function ghApiRequest(path, { method = 'GET', body = null, token = '', keepalive = false } = {}) {
+        const headers = {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json'
+        };
+        if (body !== null) headers['Content-Type'] = 'application/json';
+        const res = await fetch(`https://api.github.com${path}`, {
+          method,
+          headers,
+          body: body !== null ? JSON.stringify(body) : undefined,
+          cache: 'no-store',
+          keepalive: Boolean(keepalive)
+        });
+        if (!res.ok) {
+          let errText = '';
+          try {
+            const j = await res.json();
+            errText = j.message || '';
+          } catch {}
+          const err = new Error(errText || `HTTP ${res.status}`);
+          err.status = res.status;
+          throw err;
+        }
+        return res.json();
+      }
+
+      async function findExistingDiaryGist(token) {
+        const gists = await ghApiRequest('/gists?per_page=100', { token });
+        if (!Array.isArray(gists)) return null;
+        return gists.find(g => g && g.files && Object.prototype.hasOwnProperty.call(g.files, SYNC_GIST_FILENAME)) || null;
+      }
+
+      async function createDiarySyncGist(token, payloadObj) {
+        return ghApiRequest('/gists', {
+          method: 'POST',
+          token,
+          body: {
+            description: SYNC_GIST_DESC,
+            public: false,
+            files: {
+              [SYNC_GIST_FILENAME]: {
+                content: JSON.stringify(payloadObj)
+              }
+            }
+          }
+        });
+      }
+
+      async function readDiarySyncGist(token, gistId) {
+        const gist = await ghApiRequest(`/gists/${encodeURIComponent(gistId)}`, { token });
+        const fileObj = gist && gist.files && gist.files[SYNC_GIST_FILENAME];
+        if (!fileObj) return null;
+        let content = fileObj.content || '';
+        if (fileObj.truncated && fileObj.raw_url) {
+          const rawRes = await fetch(fileObj.raw_url, { cache: 'no-store' });
+          if (rawRes.ok) content = await rawRes.text();
+        }
+        if (!content) return null;
+        return JSON.parse(content);
+      }
+
+      async function writeDiarySyncGist(token, gistId, payloadObj, keepalive = false) {
+        const bodyStr = JSON.stringify({
+          description: SYNC_GIST_DESC,
+          files: {
+            [SYNC_GIST_FILENAME]: {
+              content: JSON.stringify(payloadObj)
+            }
+          }
+        });
+        // keepalive only works safely under 60KB browser limit
+        const useKeepalive = Boolean(keepalive) && bodyStr.length < 58000;
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+          method: 'PATCH',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: bodyStr,
+          cache: 'no-store',
+          keepalive: useKeepalive
+        });
+        if (!res.ok) {
+          const err = new Error(`HTTP ${res.status}`);
+          err.status = res.status;
+          throw err;
+        }
+        return res.json();
+      }
+
+      function applyIncomingCloudState(remoteObj, { silent = false } = {}) {
+        const merged = mergeDiaryState(remoteObj, Number(remoteObj?._updatedAt || Date.now()));
+        state = merged;
+        if (activeDiaryId && !state.diaries.some(d => d.id === activeDiaryId)) {
+          activeDiaryId = null;
+        }
+        if (activePlanFolderId && !state.planFolders.some(f => f.id === activePlanFolderId)) {
+          activePlanFolderId = null;
+        }
+        if (activeStudyDate && !state.studyPlanners[activeStudyDate]) {
+          activeStudyDate = null;
+        }
+        saveState({ fromCloud: true });
+        syncPinUI();
+        renderCurrentSpread();
+        syncChrome();
+        if (!silent && isUnlocked) {
+          const fromDev = state._updatedBy ? `${state._updatedBy}의 ` : '';
+          showToast(`☁️ ${fromDev}최신 기록을 불러왔어요 ✨`);
+        }
+      }
+
+      function describeSyncError(err) {
+        if (!err) return '동기화 중 오류가 발생했어요.';
+        if (err.status === 401) return '동기화 키가 만료되었거나 올바르지 않아요. 키를 다시 확인해 주세요.';
+        if (err.status === 403) return 'GitHub 키에 gist 권한이 없거나 요청 한도에 도달했어요.';
+        if (err.status === 404) return '비공개 동기화 Gist를 찾을 수 없어요. 연동을 해제 후 다시 연결해 주세요.';
+        return '네트워크 연결을 확인한 뒤 다시 시도해 주세요.';
+      }
+
+      async function syncWithCloud({ reason = 'auto', forceDirection = null, silent = false } = {}) {
+        if (!syncConfig || !syncConfig.token || !syncConfig.gistId) return false;
+        if (!navigator.onLine) {
+          syncUiState = 'pending';
+          updateCloudSyncUI();
+          return false;
+        }
+        if (syncInFlight) {
+          syncQueuedAgain = true;
+          return false;
+        }
+
+        syncInFlight = true;
+        syncUiState = 'syncing';
+        syncErrorMsg = '';
+        updateCloudSyncUI();
+
+        try {
+          if (forceDirection === 'push') {
+            state._updatedAt = Date.now();
+            state._updatedBy = getSyncDeviceLabel();
+            SafeStorage.set(STORAGE_KEY, JSON.stringify(state));
+            await writeDiarySyncGist(syncConfig.token, syncConfig.gistId, state, false);
+            cloudPendingPush = false;
+            syncConfig.lastSyncAt = Date.now();
+            syncConfig.lastSyncDevice = state._updatedBy;
+            persistSyncConfig(syncConfig);
+            syncUiState = 'synced';
+            updateCloudSyncUI();
+            if (!silent) showToast('⬆️ 내 기기 기록을 클라우드에 저장했어요 ☁️');
+            return true;
+          }
+
+          const remote = await readDiarySyncGist(syncConfig.token, syncConfig.gistId);
+          const remoteTs = Number(remote?._updatedAt || 0);
+          const localTs = Number(state._updatedAt || 0);
+
+          if (forceDirection === 'pull') {
+            if (remote) {
+              applyIncomingCloudState(remote, { silent: true });
+              cloudPendingPush = false;
+              syncConfig.lastSyncAt = Date.now();
+              syncConfig.lastSyncDevice = remote._updatedBy || '';
+              persistSyncConfig(syncConfig);
+              syncUiState = 'synced';
+              updateCloudSyncUI();
+              if (!silent) showToast('⬇️ 클라우드의 최신 기록을 불러왔어요 ✨');
+            }
+            return true;
+          }
+
+          // Auto bidirectional timestamp resolution: newest edit always wins!
+          if (remote && remoteTs > localTs) {
+            applyIncomingCloudState(remote, { silent: false });
+            cloudPendingPush = false;
+            syncConfig.lastSyncAt = Date.now();
+            syncConfig.lastSyncDevice = remote._updatedBy || '';
+            persistSyncConfig(syncConfig);
+          } else if (!remote || localTs > remoteTs || cloudPendingPush) {
+            if (!state._updatedAt) {
+              state._updatedAt = Date.now();
+              state._updatedBy = getSyncDeviceLabel();
+              SafeStorage.set(STORAGE_KEY, JSON.stringify(state));
+            }
+            await writeDiarySyncGist(syncConfig.token, syncConfig.gistId, state, false);
+            cloudPendingPush = false;
+            syncConfig.lastSyncAt = Date.now();
+            syncConfig.lastSyncDevice = state._updatedBy || getSyncDeviceLabel();
+            persistSyncConfig(syncConfig);
+            if (!silent && reason === 'manual') showToast('☁️ 최신 기록으로 동기화를 완료했어요 ✨');
+          } else {
+            syncConfig.lastSyncAt = Date.now();
+            if (remote._updatedBy) syncConfig.lastSyncDevice = remote._updatedBy;
+            persistSyncConfig(syncConfig);
+            if (!silent && reason === 'manual') showToast('☁️ 이미 최신 상태예요 ✨');
+          }
+
+          syncUiState = 'synced';
+          updateCloudSyncUI();
+          return true;
+        } catch (err) {
+          syncUiState = 'error';
+          syncErrorMsg = describeSyncError(err);
+          updateCloudSyncUI();
+          if (!silent) showToast(`⚠️ ${syncErrorMsg}`);
+          return false;
+        } finally {
+          syncInFlight = false;
+          if (syncQueuedAgain) {
+            syncQueuedAgain = false;
+            setTimeout(() => syncWithCloud({ reason: 'queued', silent: true }), 400);
+          }
+        }
+      }
+
+      function scheduleCloudPush() {
+        if (!syncConfig || !syncConfig.token || !syncConfig.gistId) return;
+        cloudPendingPush = true;
+        if (!navigator.onLine) {
+          syncUiState = 'pending';
+          updateCloudSyncUI();
+          return;
+        }
+        syncUiState = 'pending';
+        updateCloudSyncUI();
+        if (cloudPushTimer) clearTimeout(cloudPushTimer);
+        cloudPushTimer = setTimeout(() => {
+          cloudPushTimer = null;
+          syncWithCloud({ reason: 'edit', silent: true });
+        }, 1500);
+      }
+
+      function flushPendingCloudPushOnExit() {
+        if (!cloudPendingPush || !syncConfig || !syncConfig.token || !syncConfig.gistId || !navigator.onLine) return;
+        if (cloudPushTimer) {
+          clearTimeout(cloudPushTimer);
+          cloudPushTimer = null;
+        }
+        cloudPendingPush = false;
+        writeDiarySyncGist(syncConfig.token, syncConfig.gistId, state, true).catch(() => {
+          cloudPendingPush = true;
+        });
+      }
+
+      async function copyTextSafely(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch {
+          return false;
+        }
+      }
+
+      function openCloudSyncModal() {
+        if (!cloudSyncModal) return;
+        if (syncSetupMsg) {
+          syncSetupMsg.style.color = '#8a6a79';
+          syncSetupMsg.innerHTML = '🔒 기록은 내 GitHub 계정의 <strong>비공개(Secret) Gist</strong>에만 저장되며, 일반 링크를 남에게 공유해도 절대 보이지 않아요.';
+        }
+        updateCloudSyncUI();
+        cloudSyncModal.classList.add('open');
+      }
+
+      function closeCloudSyncModal() {
+        if (cloudSyncModal) cloudSyncModal.classList.remove('open');
+      }
+
+      async function connectCloudWithToken(rawToken) {
+        const token = String(rawToken || '').trim();
+        if (!token) {
+          if (syncSetupMsg) {
+            syncSetupMsg.style.color = '#c44569';
+            syncSetupMsg.textContent = 'GitHub 동기화 키(ghp_...)를 먼저 붙여넣어 주세요.';
+          }
+          return;
+        }
+        const btn = document.getElementById('btn-sync-connect-token');
+        if (btn) { btn.disabled = true; btn.textContent = '☁️ GitHub 연결 확인 중...'; }
+        try {
+          const user = await ghApiRequest('/user', { token });
+          const owner = user?.login || '';
+          let gist = await findExistingDiaryGist(token);
+          if (!gist) {
+            if (!state._updatedAt) {
+              state._updatedAt = Date.now();
+              state._updatedBy = getSyncDeviceLabel();
+              SafeStorage.set(STORAGE_KEY, JSON.stringify(state));
+            }
+            gist = await createDiarySyncGist(token, state);
+            persistSyncConfig({ token, gistId: gist.id, owner, lastSyncAt: Date.now(), lastSyncDevice: state._updatedBy });
+            syncUiState = 'synced';
+            updateCloudSyncUI();
+            showToast(`☁️ @${owner} 비공개 클라우드 연결 완료! ✨`);
+          } else {
+            persistSyncConfig({ token, gistId: gist.id, owner, lastSyncAt: Date.now(), lastSyncDevice: '' });
+            await syncWithCloud({ reason: 'initial', silent: false });
+            showToast(`☁️ 기존 비공개 다이어리 클라우드와 연동됐어요 ✨`);
+          }
+          if (syncTokenInput) syncTokenInput.value = '';
+        } catch (err) {
+          if (syncSetupMsg) {
+            syncSetupMsg.style.color = '#c44569';
+            syncSetupMsg.textContent = `⚠️ ${describeSyncError(err)}`;
+          }
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '☁️ 비공개 클라우드 연결 & 자동 연동 시작'; }
+        }
+      }
+
+      async function connectCloudWithPairCode(rawCode, { fromHash = false } = {}) {
+        const decoded = decodeSyncPairCode(rawCode);
+        if (!decoded) {
+          if (!fromHash && syncSetupMsg) {
+            syncSetupMsg.style.color = '#c44569';
+            syncSetupMsg.textContent = '⚠️ 올바른 연결 코드(DIARY2027-...)가 아니에요. 다시 복사해 붙여넣어 주세요.';
+          }
+          return false;
+        }
+        const btn = document.getElementById('btn-sync-connect-pair');
+        if (btn) { btn.disabled = true; btn.textContent = '🔗 클라우드에서 최신 기록 불러오는 중...'; }
+        try {
+          const remote = await readDiarySyncGist(decoded.token, decoded.gistId);
+          persistSyncConfig({
+            token: decoded.token,
+            gistId: decoded.gistId,
+            owner: decoded.owner || '',
+            lastSyncAt: Date.now(),
+            lastSyncDevice: remote?._updatedBy || ''
+          });
+          if (remote) {
+            applyIncomingCloudState(remote, { silent: true });
+          } else {
+            await syncWithCloud({ reason: 'pair', silent: true });
+          }
+          syncUiState = 'synced';
+          updateCloudSyncUI();
+          if (syncPairInput) syncPairInput.value = '';
+          showToast('☁️ 기기 자동 연동 완료! 최신 기록을 불러왔어요 ✨');
+          return true;
+        } catch (err) {
+          if (!fromHash && syncSetupMsg) {
+            syncSetupMsg.style.color = '#c44569';
+            syncSetupMsg.textContent = `⚠️ ${describeSyncError(err)}`;
+          }
+          return false;
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '🔗 연결 코드로 바로 연동하기'; }
+        }
+      }
+
+      function checkAutoPairFromUrlHash() {
+        const hash = window.location.hash || '';
+        const match = hash.match(/#pair=([A-Za-z0-9_-]+)/);
+        if (!match) return false;
+        const code = match[1];
+        // Immediately wipe sync token hash from browser address bar & history
+        try {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch {}
+        connectCloudWithPairCode(code, { fromHash: true });
+        return true;
+      }
+
+      function throttledAutoPull(reason) {
+        if (!syncConfig || !syncConfig.token || !syncConfig.gistId) return;
+        const now = Date.now();
+        if (now - lastAutoCheckAt < 4000) return;
+        lastAutoCheckAt = now;
+        syncWithCloud({ reason, silent: true });
+      }
+
+      // Wire hooks into saveState & PIN unlock
+      onLocalStateSavedHook = () => scheduleCloudPush();
+      onDiaryUnlockedHook = () => throttledAutoPull('unlock');
+
+      // Cloud Sync Modal UI listeners
+      if (topCloudSyncBtn) topCloudSyncBtn.addEventListener('click', openCloudSyncModal);
+      const settingsCloudSyncBtn = document.getElementById('btn-open-cloud-sync-from-settings');
+      if (settingsCloudSyncBtn) settingsCloudSyncBtn.addEventListener('click', () => { closeSettings(); openCloudSyncModal(); });
+      const cloudSyncCloseBtn = document.getElementById('cloud-sync-close');
+      const cloudSyncDoneBtn = document.getElementById('cloud-sync-done');
+      if (cloudSyncCloseBtn) cloudSyncCloseBtn.addEventListener('click', closeCloudSyncModal);
+      if (cloudSyncDoneBtn) cloudSyncDoneBtn.addEventListener('click', closeCloudSyncModal);
+      if (cloudSyncModal) cloudSyncModal.addEventListener('click', (e) => { if (e.target.id === 'cloud-sync-modal') closeCloudSyncModal(); });
+
+      document.querySelectorAll('[data-sync-tab]').forEach((tabBtn) => {
+        tabBtn.addEventListener('click', () => {
+          const target = tabBtn.dataset.syncTab;
+          document.querySelectorAll('[data-sync-tab]').forEach(b => b.classList.toggle('active', b.dataset.syncTab === target));
+          document.getElementById('sync-panel-token').classList.toggle('hidden', target !== 'token');
+          document.getElementById('sync-panel-pair').classList.toggle('hidden', target !== 'pair');
+        });
+      });
+
+      const btnConnectToken = document.getElementById('btn-sync-connect-token');
+      if (btnConnectToken) btnConnectToken.addEventListener('click', () => connectCloudWithToken(syncTokenInput?.value));
+      const btnConnectPair = document.getElementById('btn-sync-connect-pair');
+      if (btnConnectPair) btnConnectPair.addEventListener('click', () => connectCloudWithPairCode(syncPairInput?.value));
+      const btnSyncNow = document.getElementById('btn-sync-now');
+      if (btnSyncNow) btnSyncNow.addEventListener('click', () => syncWithCloud({ reason: 'manual', silent: false }));
+      const btnForcePush = document.getElementById('btn-sync-force-push');
+      if (btnForcePush) btnForcePush.addEventListener('click', () => syncWithCloud({ reason: 'force-push', forceDirection: 'push', silent: false }));
+      const btnForcePull = document.getElementById('btn-sync-force-pull');
+      if (btnForcePull) btnForcePull.addEventListener('click', () => syncWithCloud({ reason: 'force-pull', forceDirection: 'pull', silent: false }));
+
+      const btnCopyPairCode = document.getElementById('btn-copy-pair-code');
+      if (btnCopyPairCode) {
+        btnCopyPairCode.addEventListener('click', async () => {
+          if (!syncConfig) return;
+          const code = encodeSyncPairCode(syncConfig);
+          const ok = await copyTextSafely(code);
+          showToast(ok ? '📋 연결 코드를 복사했어요! 내 다른 기기에 붙여넣어 주세요' : '복사에 실패했어요');
+        });
+      }
+
+      const btnCopyPairLink = document.getElementById('btn-copy-pair-link');
+      if (btnCopyPairLink) {
+        btnCopyPairLink.addEventListener('click', async () => {
+          if (!syncConfig) return;
+          const code = encodeSyncPairCode(syncConfig);
+          const base = `${window.location.origin}${window.location.pathname}`;
+          const link = `${base}#pair=${code}`;
+          const ok = await copyTextSafely(link);
+          showToast(ok ? '🔗 자동연결 링크 복사 완료! AirDrop·카톡 나에게 보내기로 열어주세요' : '복사에 실패했어요');
+        });
+      }
+
+      const btnSyncDisconnect = document.getElementById('btn-sync-disconnect');
+      if (btnSyncDisconnect) {
+        btnSyncDisconnect.addEventListener('click', () => {
+          persistSyncConfig(null);
+          cloudPendingPush = false;
+          syncUiState = 'idle';
+          syncErrorMsg = '';
+          updateCloudSyncUI();
+          showToast('이 기기의 클라우드 연동을 해제했어요 (내 기기 기록은 유지됩니다)');
+        });
+      }
+
+      // Automatic cross-device wake/focus/exit/online sync lifecycle
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          throttledAutoPull('visible');
+        } else if (document.visibilityState === 'hidden') {
+          flushPendingCloudPushOnExit();
+        }
+      });
+      window.addEventListener('focus', () => throttledAutoPull('focus'));
+      window.addEventListener('pagehide', () => flushPendingCloudPushOnExit());
+      window.addEventListener('online', () => {
+        if (syncConfig) syncWithCloud({ reason: 'online', silent: true });
+      });
+
+      // Gentle 45-second background sync while app is open & user isn't mid-keystroke
+      setInterval(() => {
+        if (document.visibilityState !== 'visible' || !isUnlocked || !syncConfig || cloudPendingPush) return;
+        const tag = (document.activeElement?.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea') return;
+        throttledAutoPull('interval');
+      }, 45000);
+
       // Global Keyboard Shortcuts (PIN typing on Lock Screen, Arrow flip inside Diary)
       window.addEventListener('keydown', (e) => {
         if (!isUnlocked) {
@@ -6307,7 +7104,7 @@
         const tag = (document.activeElement?.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
         if (document.querySelector('.modal-backdrop.open')) {
-          if (e.key === 'Escape') { closeMandalaModal(); closeDayModal(); closeFolderModal(); closeSettings(); closePwaInstallModal(); }
+          if (e.key === 'Escape') { closeMandalaModal(); closeDayModal(); closeFolderModal(); closeSettings(); closePwaInstallModal(); closeCloudSyncModal(); }
           return;
         }
         if (e.key === 'ArrowRight') handleNextAction();
@@ -6321,6 +7118,10 @@
       syncChrome();
       updatePwaUI();
       initPwaServiceWorker();
+      updateCloudSyncUI();
+      if (!checkAutoPairFromUrlHash() && syncConfig) {
+        syncWithCloud({ reason: 'startup', silent: true });
+      }
     })();
   </script>
 </body>
